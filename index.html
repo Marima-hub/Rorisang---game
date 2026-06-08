@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Football Career CLASS</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --surface: rgba(7, 18, 39, 0.92);
+      --surface-strong: rgba(12, 28, 68, 0.96);
+      --text: #f3f4f7;
+      --muted: #c2cee5;
+      --accent: #ffb703;
+      --accent-strong: #ffcf60;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top, rgba(14, 43, 120, 0.8), transparent 28%),
+                  radial-gradient(circle at bottom right, rgba(255, 183, 3, 0.12), transparent 22%),
+                  linear-gradient(180deg, #07172a 0%, #0d1a2f 40%, #08131f 100%);
+      display: block;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 1040px);
+      margin: 24px;
+    }
+
+    .card {
+      border-radius: 36px;
+      background: linear-gradient(180deg, rgba(10, 20, 42, 0.94), rgba(9, 16, 32, 0.88));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 32px 88px rgba(0, 0, 0, 0.34);
+      overflow: hidden;
+      backdrop-filter: blur(18px);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 24px;
+      padding: 36px 44px 30px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.05), transparent);
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(2.8rem, 4vw, 3.8rem);
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .hero p {
+      margin: 16px 0 0;
+      max-width: 680px;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.75;
+    }
+
+    .hero-badge {
+      width: 100px;
+      height: 100px;
+      display: grid;
+      place-items: center;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .hero-badge svg {
+      width: 50px;
+      height: 50px;
+      color: var(--accent);
+      filter: drop-shadow(0 10px 24px rgba(255, 183, 3, 0.24));
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 22px;
+      padding: 24px 44px 36px;
+    }
+
+    .panel {
+      border-radius: 30px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 24px;
+      min-height: 360px;
+    }
+
+    .panel h2 {
+      margin: 0 0 20px;
+      font-size: 1.55rem;
+    }
+
+    .field-group {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .field-group label {
+      color: var(--muted);
+      font-size: 0.92rem;
+      letter-spacing: 0.01em;
+    }
+
+    .field-group select,
+    .field-group button {
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 16px 18px;
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+    }
+
+    .field-group button {
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      border-color: rgba(255, 183, 3, 0.4);
+      color: #081317;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 22px 36px rgba(255, 183, 3, 0.22);
+    }
+
+    .field-group button:hover,
+    .field-group select:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08);
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .status-card,
+    .match-card,
+    .shop-card,
+    .squad-card,
+    .history-card {
+      border-radius: 24px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: inset 0 0 24px rgba(255,255,255,0.05);
+      padding: 20px;
+    }
+
+    .status-card strong,
+    .match-card strong,
+    .shop-card strong,
+    .squad-card strong {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 1.05rem;
+    }
+
+    .status-card span,
+    .match-card span,
+    .shop-card span,
+    .squad-card span {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 0.95rem;
+    }
+
+    .metric {
+      margin-top: 12px;
+      font-size: 2rem;
+      letter-spacing: -0.04em;
+      color: #fff;
+    }
+
+    .match-row {
+      display: grid;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .match-row button {
+      width: 100%;
+    }
+
+    .result-box {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .result-box strong {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 1.05rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+      margin-bottom: 16px;
+    }
+
+    .tab-button {
+      border-radius: 16px;
+      padding: 12px 18px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 160ms ease, border-color 160ms ease;
+    }
+
+    .tab-button.active {
+      background: rgba(255, 183, 3, 0.18);
+      color: #fff;
+      border-color: rgba(255, 183, 3, 0.28);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .shop-list,
+    .squad-list,
+    .history-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .shop-item,
+    .player-chip,
+    .history-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .shop-item button,
+    .player-chip button {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      min-width: 96px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #081317;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 160ms ease;
+    }
+
+    .shop-item button[disabled] {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .history-item span {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .footer-note {
+      margin-top: 14px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+      padding: 0 16px 24px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+  <div class="app">
+    <div class="card">
+      <div class="hero">
+        <div>
+          <h1>Football Career CLASS</h1>
+          <p>Offline career mode with team selection, AI difficulty tiers, and a transfer shop fueled by CLASS COINS. Build your squad and progress through every match.</p>
+        </div>
+        <div class="hero-badge" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.8">
+            <circle cx="32" cy="32" r="28" stroke-opacity="0.18" />
+            <path d="M24 24l8 8 8-8" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M24 40l8-8 8 8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="layout">
+        <section class="panel" id="setupPanel">
+          <h2>Start Your Career</h2>
+          <div class="field-group">
+            <label for="leagueSelect">Select League</label>
+            <select id="leagueSelect"></select>
+          </div>
+          <div class="field-group">
+            <label for="teamSelect">Select Team</label>
+            <select id="teamSelect"></select>
+          </div>
+          <div class="field-group">
+            <label for="difficultySelect">Choose Skill Level</label>
+            <select id="difficultySelect">
+              <option value="beginner">Beginner</option>
+              <option value="semiPro">Semi Pro</option>
+              <option value="professional">Professional</option>
+              <option value="worldClass">World Class</option>
+              <option value="legendary">Legendary</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <button id="startCareerButton">Launch Career</button>
+          </div>
+          <div class="result-box">
+            <strong>Play offline at any time</strong>
+            <span>Career progress is saved locally so you can return to your squad, shop, and statistics without requiring internet access.</span>
+          </div>
+        </section>
+
+        <section class="panel hidden" id="careerPanel">
+          <div class="status-grid">
+            <div class="status-card">
+              <strong>Current Team</strong>
+              <span id="currentTeamName">–</span>
+              <div class="metric" id="teamRating">--</div>
+            </div>
+            <div class="status-card">
+              <strong>CLASS COINS</strong>
+              <span>Spend on transfers and squad improvements.</span>
+              <div class="metric" id="coinBalance">0</div>
+            </div>
+            <div class="status-card">
+              <strong>Difficulty</strong>
+              <span>AI skill tier for each match.</span>
+              <div class="metric" id="currentDifficulty">Beginner</div>
+            </div>
+            <div class="status-card">
+              <strong>Season Record</strong>
+              <span>Wins / Draws / Losses.</span>
+              <div class="metric" id="recordStat">0 / 0 / 0</div>
+            </div>
+          </div>
+
+          <div class="match-card">
+            <strong>Next Fixture</strong>
+            <div class="match-row">
+              <button id="playMatchButton">Play Match</button>
+              <button id="resetCareerButton" style="background: rgba(255,255,255,0.1); color: #fff; box-shadow: none;">Reset Career</button>
+            </div>
+            <div class="result-box">
+              <strong id="matchResultTitle">Ready for kickoff</strong>
+              <span id="matchResultText">Hit play to simulate your next game and earn CLASS COINS.</span>
+            </div>
+            <div class="result-box history-card">
+              <strong>Recent Matches</strong>
+              <div class="history-list" id="matchHistory"></div>
+            </div>
+          </div>
+
+          <div class="tabs">
+            <button class="tab-button active" data-tab="squadTab">Squad</button>
+            <button class="tab-button" data-tab="shopTab">Transfer Shop</button>
+          </div>
+
+          <div id="squadTab" class="squad-card">
+            <strong>Your Squad</strong>
+            <span>Top players on your roster. The higher your team rating, the better your chances in matches.</span>
+            <div class="squad-list" id="squadList"></div>
+          </div>
+
+          <div id="shopTab" class="shop-card hidden">
+            <strong>Transfer Shop</strong>
+            <span>Buy star players using CLASS COINS to boost your squad and compete at tougher tiers.</span>
+            <div class="shop-list" id="shopList"></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="footer-note">Career progress, squad building, and transfer purchases are saved locally in your browser. Reload anytime to continue your offline career.</div>
+    </div>
+  </div>
+
+  <script>
+    const leagues = {
+      premierLeague: ['Arsenal', 'Manchester City', 'Liverpool', 'Manchester United', 'Chelsea', 'Tottenham Hotspur', 'Newcastle United', 'Brighton & Hove Albion'],
+      laLiga: ['Real Madrid', 'FC Barcelona', 'Atlético Madrid', 'Sevilla', 'Valencia', 'Real Sociedad', 'Villarreal', 'Athletic Club'],
+      serieA: ['Juventus', 'AC Milan', 'Inter Milan', 'Napoli', 'AS Roma', 'Lazio', 'Atalanta', 'Fiorentina'],
+      mls: ['LAFC', 'LA Galaxy', 'Inter Miami CF', 'Atlanta United', 'New York City FC', 'Seattle Sounders', 'Nashville SC', 'FC Cincinnati'],
+      psl: ['Mamelodi Sundowns', 'Kaizer Chiefs', 'Orlando Pirates', 'SuperSport United', 'Stellenbosch FC', 'AmaZulu', 'Moroka Swallows', 'Mamelodi Sundowns Ladies']
+    };
+
+    const difficulties = {
+      beginner: { label: 'Beginner', multiplier: 0.86, reward: 24 },
+      semiPro: { label: 'Semi Pro', multiplier: 0.97, reward: 30 },
+      professional: { label: 'Professional', multiplier: 1.05, reward: 36 },
+      worldClass: { label: 'World Class', multiplier: 1.15, reward: 44 },
+      legendary: { label: 'Legendary', multiplier: 1.28, reward: 52 }
+    };
+
+    const transferMarket = [
+      { name: 'Luca Mendes', position: 'CM', rating: 88, price: 180 },
+      { name: 'Noah Silva', position: 'ST', rating: 90, price: 230 },
+      { name: 'Mateo Kaine', position: 'CB', rating: 87, price: 170 },
+      { name: 'Diego Cruz', position: 'LW', rating: 86, price: 165 },
+      { name: 'Eden Wells', position: 'GK', rating: 89, price: 210 },
+      { name: 'Jules Ford', position: 'RB', rating: 85, price: 145 },
+      { name: 'Kian Orlando', position: 'CAM', rating: 88, price: 195 },
+      { name: 'Ibrahim Knox', position: 'ST', rating: 91, price: 245 }
+    ];
+
+    const saveKey = 'footballCareerClassSave';
+    const leagueSelect = document.getElementById('leagueSelect');
+    const teamSelect = document.getElementById('teamSelect');
+    const difficultySelect = document.getElementById('difficultySelect');
+    const startCareerButton = document.getElementById('startCareerButton');
+    const setupPanel = document.getElementById('setupPanel');
+    const careerPanel = document.getElementById('careerPanel');
+    const currentTeamName = document.getElementById('currentTeamName');
+    const teamRating = document.getElementById('teamRating');
+    const coinBalance = document.getElementById('coinBalance');
+    const currentDifficulty = document.getElementById('currentDifficulty');
+    const recordStat = document.getElementById('recordStat');
+    const matchResultTitle = document.getElementById('matchResultTitle');
+    const matchResultText = document.getElementById('matchResultText');
+    const matchHistory = document.getElementById('matchHistory');
+    const playMatchButton = document.getElementById('playMatchButton');
+    const resetCareerButton = document.getElementById('resetCareerButton');
+    const squadList = document.getElementById('squadList');
+    const shopList = document.getElementById('shopList');
+    const tabButtons = document.querySelectorAll('.tab-button');
+    const squadTab = document.getElementById('squadTab');
+    const shopTab = document.getElementById('shopTab');
+
+    let career = {
+      active: false,
+      league: 'premierLeague',
+      team: '',
+      difficulty: 'beginner',
+      coins: 240,
+      wins: 0,
+      draws: 0,
+      losses: 0,
+      goalsFor: 0,
+      goalsAgainst: 0,
+      history: [],
+      squad: [],
+      transfers: []
+    };
+
+    const names = {
+      first: ['Alex', 'Leo', 'Rafa', 'Mason', 'Sergio', 'Dani', 'Noah', 'Ethan', 'Omar', 'Nico', 'Luca', 'Mateo', 'Gabriel', 'Kai', 'Jules', 'Kian', 'Ibrahim', 'Diego', 'Eden', 'Max'],
+      last: ['Reyes', 'Silva', 'Costa', 'Mendes', 'Kane', 'Cruz', 'Ortega', 'Fernandez', 'Mora', 'Diaz', 'Jordan', 'Knox', 'Ford', 'Ramirez', 'Wells', 'Nash', 'Hayes', 'Mills']
+    };
+
+    const positions = ['GK', 'LB', 'CB', 'CB', 'RB', 'CM', 'CM', 'LM', 'RM', 'ST', 'ST'];
+
+    function getRandom(array) {
+      return array[Math.floor(Math.random() * array.length)];
+    }
+
+    function formatLeague(key) {
+      switch (key) {
+        case 'premierLeague': return 'Premier League';
+        case 'laLiga': return 'La Liga';
+        case 'serieA': return 'Serie A';
+        case 'mls': return 'MLS';
+        default: return 'Premier Soccer League';
+      }
+    }
+
+    function populateLeagueOptions() {
+      leagueSelect.innerHTML = Object.keys(leagues).map(key => `<option value="${key}">${formatLeague(key)}</option>`).join('');
+      updateTeamOptions();
+    }
+
+    function updateTeamOptions() {
+      const league = leagueSelect.value;
+      teamSelect.innerHTML = leagues[league].map(team => `<option value="${team}">${team}</option>`).join('');
+    }
+
+    function generatePlayer(position, baseRating) {
+      return {
+        name: `${getRandom(names.first)} ${getRandom(names.last)}`,
+        position,
+        rating: Math.max(68, Math.min(94, Math.round(baseRating + (Math.random() - 0.5) * 10)))
+      };
+    }
+
+    function teamBaseRating(name) {
+      return 72 + (name.length % 16);
+    }
+
+    function buildSquad(teamName) {
+      const base = teamBaseRating(teamName);
+      return positions.map(position => generatePlayer(position, base));
+    }
+
+    function getRating(squad) {
+      return Math.round(squad.reduce((sum, player) => sum + player.rating, 0) / squad.length);
+    }
+
+    function loadCareer() {
+      const raw = localStorage.getItem(saveKey);
+      if (!raw) return;
+      try {
+        const saved = JSON.parse(raw);
+        career = { ...career, ...saved, active: true };
+      } catch {
+        console.warn('Invalid save data, starting new career.');
+      }
+    }
+
+    function saveCareer() {
+      localStorage.setItem(saveKey, JSON.stringify(career));
+    }
+
+    function startCareer() {
+      career.league = leagueSelect.value;
+      career.team = teamSelect.value;
+      career.difficulty = difficultySelect.value;
+      career.coins = 240;
+      career.wins = 0;
+      career.draws = 0;
+      career.losses = 0;
+      career.goalsFor = 0;
+      career.goalsAgainst = 0;
+      career.history = [];
+      career.transfers = [];
+      career.squad = buildSquad(career.team);
+      career.active = true;
+      saveCareer();
+      renderCareer();
+    }
+
+    function resetCareer() {
+      if (!confirm('Reset your career and delete local progress?')) return;
+      localStorage.removeItem(saveKey);
+      career = { active: false, league: 'premierLeague', team: '', difficulty: 'beginner', coins: 240, wins: 0, draws: 0, losses: 0, goalsFor: 0, goalsAgainst: 0, history: [], squad: [], transfers: [] };
+      renderCareer();
+    }
+
+    function getOpponent() {
+      const options = leagues[career.league].filter(name => name !== career.team);
+      return getRandom(options);
+    }
+
+    function getTeamPower(squad) {
+      const rating = getRating(squad);
+      const stars = squad.filter(player => player.rating >= 88).length;
+      const bonus = stars * 1.6;
+      const rosterBonus = Math.max(0, squad.length - 11) * 0.25;
+      return rating + bonus + rosterBonus;
+    }
+
+    function simulateMatch() {
+      const opponent = getOpponent();
+      const opponentSquad = buildSquad(opponent);
+      const homePower = getTeamPower(career.squad);
+      const awayPower = getTeamPower(opponentSquad);
+      const difficultyPenalty = (difficulties[career.difficulty].multiplier - 1) * 12;
+      const scoreGap = homePower - awayPower - difficultyPenalty;
+      const winChance = Math.min(0.72, Math.max(0.18, 0.45 + scoreGap * 0.028));
+      const drawChance = Math.min(0.32, Math.max(0.16, 0.22 - Math.abs(scoreGap) * 0.01));
+      const roll = Math.random();
+      let result;
+
+      if (roll < winChance) {
+        result = 'win';
+      } else if (roll < winChance + drawChance) {
+        result = 'draw';
+      } else {
+        result = 'loss';
+      }
+
+      const homeMean = Math.max(0.8, 1.2 + scoreGap * 0.05);
+      const awayMean = Math.max(0.6, 1.0 - scoreGap * 0.04);
+      let finalHome = Math.max(0, Math.round(homeMean + (Math.random() * 1.8 - 0.8)));
+      let finalAway = Math.max(0, Math.round(awayMean + (Math.random() * 1.6 - 0.6)));
+
+      if (result === 'win') {
+        if (finalHome <= finalAway) finalHome = finalAway + 1;
+      } else if (result === 'draw') {
+        const drawScore = Math.max(0, Math.round((finalHome + finalAway) / 2));
+        finalHome = finalAway = Math.min(5, drawScore);
+      } else {
+        if (finalAway <= finalHome) finalAway = finalHome + 1;
+      }
+
+      finalHome = Math.min(5, finalHome);
+      finalAway = Math.min(5, finalAway);
+      return { opponent, finalHome, finalAway, result };
+    }
+
+    function awardCoins(result) {
+      const base = difficulties[career.difficulty].reward;
+      if (result === 'win') return base + 24;
+      if (result === 'draw') return base + 12;
+      return base + 6;
+    }
+
+    function playMatch() {
+      const match = simulateMatch();
+      career.goalsFor += match.finalHome;
+      career.goalsAgainst += match.finalAway;
+      if (match.result === 'win') career.wins += 1;
+      if (match.result === 'draw') career.draws += 1;
+      if (match.result === 'loss') career.losses += 1;
+      const coins = awardCoins(match.result);
+      career.coins += coins;
+      career.history.unshift({
+        opponent: match.opponent,
+        score: `${match.finalHome}-${match.finalAway}`,
+        outcome: match.result,
+        coins,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      if (career.history.length > 6) career.history.pop();
+      matchResultTitle.textContent = match.result === 'win' ? 'Match Won' : match.result === 'draw' ? 'Draw' : 'Match Lost';
+      matchResultText.textContent = `${career.team} ${match.finalHome} - ${match.finalAway} ${match.opponent}. Earned ${coins} CLASS COINS.`;
+      saveCareer();
+      renderCareer();
+    }
+
+    function purchasePlayer(index) {
+      const player = transferMarket[index];
+      if (career.transfers.includes(player.name)) return;
+      if (career.coins < player.price) {
+        alert('Not enough CLASS COINS for this signing.');
+        return;
+      }
+      career.coins -= player.price;
+      career.transfers.push(player.name);
+      if (career.squad.length >= 11) {
+        const worstIndex = career.squad.reduce((bestIndex, item, currentIndex) => item.rating < career.squad[bestIndex].rating ? currentIndex : bestIndex, 0);
+        if (player.rating > career.squad[worstIndex].rating) {
+          career.squad.splice(worstIndex, 1, { ...player });
+        } else {
+          career.squad.push({ ...player });
+        }
+      } else {
+        career.squad.push({ ...player });
+      }
+      career.history.unshift({ opponent: 'Transfer Market', score: `+${player.rating}`, outcome: 'signed', coins: -player.price, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+      if (career.history.length > 6) career.history.pop();
+      saveCareer();
+      renderCareer();
+    }
+
+    function renderCareer() {
+      careerPanel.classList.toggle('hidden', !career.active);
+      setupPanel.classList.toggle('hidden', career.active);
+      if (!career.active) return;
+      currentTeamName.textContent = `${career.team} (${formatLeague(career.league)})`;
+      teamRating.textContent = getRating(career.squad);
+      coinBalance.textContent = career.coins;
+      currentDifficulty.textContent = difficulties[career.difficulty].label;
+      recordStat.textContent = `${career.wins} / ${career.draws} / ${career.losses}`;
+      matchHistory.innerHTML = career.history.length ? career.history.map(entry => `
+        <div class="history-item">
+          <div>
+            <strong>${entry.opponent}</strong>
+            <span>${entry.score} • ${entry.outcome === 'signed' ? 'Signed player' : entry.outcome === 'win' ? 'Win' : entry.outcome === 'draw' ? 'Draw' : 'Loss'}</span>
+          </div>
+          <div>
+            <span>${entry.coins > 0 ? '+' + entry.coins : entry.coins}</span>
+            <span>${entry.time}</span>
+          </div>
+        </div>
+      `).join('') : '<div class="history-item"><div><strong>No matches yet</strong><span>Play a fixture to start earning CLASS COINS.</span></div></div>';
+      squadList.innerHTML = career.squad.slice().sort((a,b) => b.rating - a.rating).map(player => `
+        <div class="player-chip">
+          <div>
+            <strong>${player.name}</strong>
+            <span>${player.position} • Rating ${player.rating}</span>
+          </div>
+        </div>
+      `).join('');
+      shopList.innerHTML = transferMarket.map((player, index) => `
+        <div class="shop-item">
+          <div>
+            <strong>${player.name}</strong>
+            <span>${player.position} • Rating ${player.rating}</span>
+            <span>Price: ${player.price} CLASS COINS</span>
+          </div>
+          <button ${career.transfers.includes(player.name) ? 'disabled' : ''} onclick="purchasePlayer(${index})">${career.transfers.includes(player.name) ? 'SIGNED' : 'BUY'}</button>
+        </div>
+      `).join('');
+    }
+
+    function switchTab(tab) {
+      squadTab.classList.toggle('hidden', tab !== 'squadTab');
+      shopTab.classList.toggle('hidden', tab !== 'shopTab');
+      tabButtons.forEach(button => button.classList.toggle('active', button.dataset.tab === tab));
+    }
+
+    leagueSelect.addEventListener('change', updateTeamOptions);
+    startCareerButton.addEventListener('click', startCareer);
+    playMatchButton.addEventListener('click', playMatch);
+    resetCareerButton.addEventListener('click', resetCareer);
+    tabButtons.forEach(button => button.addEventListener('click', () => switchTab(button.dataset.tab)));
+
+    populateLeagueOptions();
+    loadCareer();
+    if (career.active) renderCareer();
+    switchTab('squadTab');
+
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    const particles = [];
+    let width = 0;
+    let height = 0;
+    let lastTime = 0;
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function createParticles() {
+      particles.length = 0;
+      for (let i = 0; i < 120; i++) {
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          radius: 0.8 + Math.random() * 1.8,
+          alpha: 0.08 + Math.random() * 0.2,
+          speed: 0.18 + Math.random() * 0.7,
+          drift: (Math.random() - 0.5) * 0.4
+        });
+      }
+    }
+
+    function drawScene(delta) {
+      ctx.clearRect(0, 0, width, height);
+      const gradient = ctx.createRadialGradient(width * 0.82, height * 0.14, 0, width * 0.82, height * 0.14, width * 0.25);
+      gradient.addColorStop(0, 'rgba(255, 183, 3, 0.26)');
+      gradient.addColorStop(1, 'rgba(255, 183, 3, 0)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+      ctx.lineWidth = 1;
+      for (let y = 0; y < height; y += 88) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      particles.forEach(p => {
+        p.y -= p.speed * delta * 0.03;
+        p.x += p.drift * delta * 0.03;
+        if (p.y < -10) p.y = height + 10;
+        if (p.x < -10) p.x = width + 10;
+        if (p.x > width + 10) p.x = -10;
+        ctx.beginPath();
+        ctx.fillStyle = `rgba(255,255,255,${p.alpha})`;
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function animate(timestamp) {
+      const delta = timestamp - (lastTime || timestamp);
+      lastTime = timestamp;
+      drawScene(delta);
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      createParticles();
+    });
+
+    resizeCanvas();
+    createParticles();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
